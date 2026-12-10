@@ -1,0 +1,31 @@
+name: WebKit(사파리 엔진) 테스트
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 도구 설치
+        run: |
+          npm i --no-save playwright@1 http-server@14
+          npx playwright install --with-deps webkit
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-kor
+      - name: 사이트 띄우기
+        run: npx http-server -p 8080 -s . &
+      - name: 아이폰(WebKit)으로 전체 단계와 PNG·PDF 만들기
+        run: node test/e2e.cjs webkit http://localhost:8080/ test-out iphone
+      - name: PDF·PNG 한글 글자 확인 (OCR)
+        run: bash test/ocr-check.sh test-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: webkit-results
+          path: test-out
