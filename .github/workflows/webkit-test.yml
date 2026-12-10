@@ -17,7 +17,7 @@ jobs:
         run: |
           npm i --no-save playwright@1 http-server@14
           npx playwright install --with-deps webkit
-          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-kor
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils imagemagick tesseract-ocr tesseract-ocr-kor
       - name: 사이트 띄우기
         run: npx http-server -p 8080 -s . &
       - name: 아이폰(WebKit)으로 전체 단계와 PNG·PDF 만들기
