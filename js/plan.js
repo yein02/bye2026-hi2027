@@ -4,7 +4,7 @@ import {
   goalSegments, goalLine, freqText, amountText, periodText, dueText, whenText, openDateText, escapeHTML as e,
 } from './state.js';
 import { AREA_CHIPS, NATURE_CHIPS, UNIT_CHIPS, BLOCK_CHIPS, WHEN_CHIPS, PACK_CHIPS, POST_FIXED, SEG_LABEL, QUARTER_LABEL, WEEK_LABEL } from './data.js';
-import { field, chip, chipSelect, rows, optional, q, needHint, list, refBlock } from './ui.js';
+import { field, chip, chipSelect, rows, optional, q, needHint, list, refBlock, ICON } from './ui.js';
 import { boardingHTML } from './outputs.js';
 import { bagSVG } from './retro.js';
 
@@ -51,7 +51,7 @@ const bridge = {
 const pDest = {
   id: 'p-dest', chapter: 'dest', title: '목적지 정하기', theme: 'day', group: '목적지·지역',
   render() {
-    return `<header class="sh"><p class="eyebrow">계획 · 목적지</p><h1>2027의 목적지를<br>한 단어로 정한다면?</h1>
+    return `<header class="sh"><h1>2027의 목적지를<br>한 단어로 정한다면?</h1>
         <p class="guide-note">내년에 나는 어떤 사람이고 싶나요? 어떤 느낌의 한 해이길 바라나요?</p></header>
       <section class="blk">${field('plan.dest.word', { single: true, placeholder: '한 단어', maxlength: 8, big: true, aria: '목적지 한 단어' })}<p class="hint">여덟 글자까지 적을 수 있어요.</p></section>
       <section class="blk">${optional('plan.dest.reason', '이유 한 줄', '이 단어를 고른 이유')}</section>${needHint()}`;
@@ -66,29 +66,29 @@ const pDest = {
 
 // ───── 계획-2 들를 지역 / 지나칠 지역 ─────
 const pAreas = {
-  id: 'p-areas', chapter: 'dest', title: '들를 지역 · 지나칠 지역', theme: 'day', group: '목적지·지역',
+  id: 'p-areas', chapter: 'dest', title: '들를 지역과 지나칠 지역', theme: 'day', group: '목적지·지역',
   render() {
     const P = S.plan;
     const sel = new Set(P.areas.map((a) => a.id));
     const pas = new Set(P.pass.map((a) => a.id));
     const visit = AREA_CHIPS.map((c) => chip(c.label, { on: sel.has(c.id), data: { act: 'area', id: c.id } })).join('');
     const ordered = P.areas.map((a, i) => `<li class="area-item" data-idx="${i}">
-        <span class="handle" data-drag="${i}" aria-hidden="true">⋮⋮</span>
+        <span class="handle" data-drag="${i}" aria-hidden="true">${ICON.grip}</span>
         <div class="area-body"><b>${e(areaLabel(a) || '직접 추가')}</b>
           ${a.custom ? field(`plan.areas.${i}.label`, { single: true, placeholder: '지역 이름', maxlength: 10, cls: 'in-sub' }) : ''}
           ${field(`plan.areas.${i}.reason`, { placeholder: '고른 이유 (선택)', cls: 'in-sub' })}</div>
         <div class="area-ctl">
-          <button type="button" class="mini" data-act="areaMove" data-idx="${i}" data-dir="-1" aria-label="위로"${i === 0 ? ' disabled' : ''}>↑</button>
-          <button type="button" class="mini" data-act="areaMove" data-idx="${i}" data-dir="1" aria-label="아래로"${i === P.areas.length - 1 ? ' disabled' : ''}>↓</button>
-          <button type="button" class="mini" data-act="areaDel" data-list="areas" data-idx="${i}" aria-label="빼기">×</button>
+          <button type="button" class="mini" data-act="areaMove" data-idx="${i}" data-dir="-1" aria-label="위로"${i === 0 ? ' disabled' : ''}>${ICON.up}</button>
+          <button type="button" class="mini" data-act="areaMove" data-idx="${i}" data-dir="1" aria-label="아래로"${i === P.areas.length - 1 ? ' disabled' : ''}>${ICON.down}</button>
+          <button type="button" class="mini" data-act="areaDel" data-list="areas" data-idx="${i}" aria-label="빼기">${ICON.x}</button>
         </div></li>`).join('');
     const passChips = AREA_CHIPS.filter((c) => !sel.has(c.id)).map((c) => chip(c.label, { on: pas.has(c.id), data: { act: 'pass', id: c.id } })).join('');
     const passList = P.pass.map((a, i) => `<li class="area-item">
         <div class="area-body"><b>${e(areaLabel(a) || '직접 추가')}</b>
           ${a.custom ? field(`plan.pass.${i}.label`, { single: true, placeholder: '지역 이름', maxlength: 10, cls: 'in-sub' }) : ''}
           ${field(`plan.pass.${i}.reason`, { placeholder: '이유 한 줄 (선택)', cls: 'in-sub' })}</div>
-        <div class="area-ctl"><button type="button" class="mini" data-act="areaDel" data-list="pass" data-idx="${i}" aria-label="빼기">×</button></div></li>`).join('');
-    return `<header class="sh"><p class="eyebrow">계획 · 지역</p><h1>들를 지역, 지나칠 지역</h1></header>
+        <div class="area-ctl"><button type="button" class="mini" data-act="areaDel" data-list="pass" data-idx="${i}" aria-label="빼기">${ICON.x}</button></div></li>`).join('');
+    return `<header class="sh"><h1>들를 지역, 지나칠 지역</h1></header>
       <section class="blk">${q('내년에 들를 지역을 3~4곳 골라주세요.', '고른 뒤 끌어서 먼저 들를 곳을 위로 올려보세요.')}
         <div class="chips">${visit}${chip('직접 추가', { cls: 'ghost-chip', data: { act: 'areaCustom', list: 'areas' } })}</div>
         ${P.areas.length ? `<ol class="area-list" data-sortable="areas">${ordered}</ol>` : ''}</section>
@@ -144,7 +144,7 @@ function goalCard(g, n, canDel) {
     const f = g.freq;
     const per = g.period;
     body = `<div class="gf"><span class="gl">주기</span>${chipSelect(p + '.freq.kind', [{ value: 'daily', label: '매일' }, { value: 'week', label: '주 n회' }, { value: 'month', label: '월 n회' }, { value: 'etc', label: '기타' }], { cls: 'small' })}
-        ${f.kind === 'week' || f.kind === 'month' ? `<div class="stepper"><button type="button" class="mini" data-act="freqN" data-path="${p}.freq.n" data-d="-1" aria-label="줄이기">−</button><span>${f.kind === 'week' ? '주' : '월'} <b>${f.n}</b>회</span><button type="button" class="mini" data-act="freqN" data-path="${p}.freq.n" data-d="1" aria-label="늘리기">＋</button></div>` : ''}
+        ${f.kind === 'week' || f.kind === 'month' ? `<div class="stepper"><button type="button" class="mini" data-act="freqN" data-path="${p}.freq.n" data-d="-1" aria-label="줄이기">${ICON.minus}</button><span>${f.kind === 'week' ? '주' : '월'} <b>${f.n}</b>회</span><button type="button" class="mini" data-act="freqN" data-path="${p}.freq.n" data-d="1" aria-label="늘리기">${ICON.plus}</button></div>` : ''}
         ${f.kind === 'etc' ? field(p + '.freq.etc', { single: true, placeholder: '예: 격주, 평일만', cls: 'in-sub' }) : ''}</div>
       <div class="gf"><span class="gl">한 번에 얼마나 <i>(선택)</i></span><div class="amount">
         <input class="in in-num" type="text" inputmode="decimal" data-path="${p}.amount.num" value="${e(g.amount.num)}" placeholder="숫자" aria-label="양">
@@ -158,7 +158,7 @@ function goalCard(g, n, canDel) {
   return `<article class="goal${g.star ? ' starred' : ''}">
     <div class="goal-h"><span class="goal-n">목표 ${n}</span>
       <button type="button" class="star${g.star ? ' on' : ''}" data-act="star" data-id="${g.id}" aria-pressed="${g.star}"${!g.star && starCount >= 3 ? ' data-full="1"' : ''}>★ 꼭 들를 곳</button>
-      ${canDel ? `<button type="button" class="row-del" data-act="delGoal" data-id="${g.id}" aria-label="목표 지우기">×</button>` : ''}</div>
+      ${canDel ? `<button type="button" class="row-del" data-act="delGoal" data-id="${g.id}" aria-label="목표 지우기">${ICON.x}</button>` : ''}</div>
     <div class="gf"><span class="gl">무엇을</span>${field(p + '.text', { placeholder: '예: 영어 회화' })}</div>
     <div class="gf"><span class="gl">형태</span><div class="type-btns">
       <button type="button" class="type${g.type === 'result' ? ' on' : ''}" data-act="set" data-path="${p}.type" data-val='"result"'><b>끝이 있는 목표</b><span>도착지</span></button>
@@ -178,14 +178,14 @@ function monthSel(path, val) {
 function goalScreen(ai) {
   return {
     id: 'p-goal-' + ai, chapter: 'journey', theme: 'day', group: '여정 짜기',
-    get title() { const a = S.plan.areas[ai]; return a ? `여정 · ${areaLabel(a)}` : '여정 짜기'; },
+    get title() { const a = S.plan.areas[ai]; return a ? `${areaLabel(a)} 여정` : '여정 짜기'; },
     render() {
       const a = S.plan.areas[ai];
       const gs = goalsOfArea(a.id);
-      return `<header class="sh"><p class="eyebrow">계획 · 여정 짜기 · ${ai + 1}번째 지역</p><h1>${e(areaLabel(a))}</h1><p class="sub">이 지역에서 가고 싶은 길을 적어보세요. 한 지역에 세 개까지 적을 수 있어요.</p></header>
+      return `<header class="sh"><h1>${e(areaLabel(a))}</h1><p class="sub">${['첫', '두', '세', '네'][ai]} 번째로 들를 지역이에요. 이곳에서 가고 싶은 길을 세 개까지 적어보세요.</p></header>
         <div class="goals">${gs.map((g, i) => goalCard(g, i + 1, gs.length > 1)).join('')}</div>
         <div class="goal-add">
-          ${gs.length < 3 ? `<button type="button" class="add" data-act="addGoal" data-area="${a.id}">＋ 목표 하나 더</button>` : ''}
+          ${gs.length < 3 ? `<button type="button" class="add" data-act="addGoal" data-area="${a.id}">${ICON.plus}목표 하나 더</button>` : ''}
           ${filled(S.empty.keep).length && gs.length < 3 ? `<button type="button" class="pick" data-act="importKeep" data-area="${a.id}">올해 챙겨가기로 한 것에서 가져오기</button>` : ''}
         </div>${needHint()}`;
     },
@@ -221,7 +221,7 @@ function segScreen(k) {
     id: 'p-seg' + k, chapter: 'segment', title: SEG_LABEL[k], theme: 'day', group: '구간 나누기', refOpen: true, refFirst: true,
     render() {
       const p = `plan.segments.${k}`;
-      return `<header class="sh"><p class="eyebrow">계획 · 구간 나누기</p><h1>${SEG_LABEL[k]}</h1></header>
+      return `<header class="sh"><h1>${SEG_LABEL[k]}</h1></header>
         <section class="blk">${q('이 구간의 이름을 붙여주세요.')}${field(p + '.name', { single: true, placeholder: '예: 시동 거는 봄', maxlength: 16 })}</section>
         <section class="blk">${q('이 구간에서 가장 해내고 싶은 것은?')}${field(p + '.want', { placeholder: '가장 해내고 싶은 것' })}</section>${needHint()}`;
     },
@@ -256,7 +256,7 @@ export function routeHTML(o = {}) {
 const pRoute = {
   id: 'p-route', chapter: 'segment', title: '2027 노선도', theme: 'day', wide: true, group: '구간 나누기',
   render() {
-    return `<header class="sh center"><p class="eyebrow">계획 · 2027 노선도</p><h1>이 길을 따라 한 해를 걸어가요.</h1></header>${routeHTML()}`;
+    return `<header class="sh center"><h1>이 길을 따라 한 해를 걸어가요.</h1></header>${routeHTML()}`;
   },
   valid: () => true,
 };
@@ -268,7 +268,7 @@ function whenPicker(p, w) {
   const days = Array.from({ length: offset }, () => '<span></span>').join('') + Array.from({ length: 31 }, (_, i) => {
     const d = i + 1;
     const on = w && w.type === 'day' && w.d === d;
-    return `<button type="button" class="day${on ? ' on' : ''}" data-act="when" data-path="${p}" data-type="day" data-v="${d}" aria-pressed="${on}">${d}</button>`;
+    return `<button type="button" class="cal-day${on ? ' on' : ''}" data-act="when" data-path="${p}" data-type="day" data-v="${d}" aria-pressed="${on}">${d}</button>`;
   }).join('');
   return `<div class="when">
     <div class="chips small">${WEEK_LABEL.map((l, i) => chip(l, { on: w && w.type === 'week' && w.w === i + 1, data: { act: 'when', path: p, type: 'week', v: i + 1 } })).join('')}</div>
@@ -280,7 +280,7 @@ const pFirst = {
   id: 'p-first', chapter: 'first', title: '출발 첫걸음', theme: 'day', group: '첫걸음·대비',
   render() {
     const goals = activeGoals().filter((g) => has(g.text));
-    return `<header class="sh"><p class="eyebrow">계획 · 출발 첫걸음</p><h1>1월에 할 가장 작은 첫걸음은?</h1><p class="guide-note">10분 안에 시작할 수 있을 만큼 작게 적어보세요.</p></header>
+    return `<header class="sh"><h1>1월에 할 가장 작은 첫걸음은?</h1><p class="guide-note">10분 안에 시작할 수 있을 만큼 작게 적어보세요.</p></header>
       <section class="blk">${rows('plan.first', S.plan.first, (r, j, p) => `${field(p + '.text', { placeholder: '예: 영어 앱 설치하고 1강 듣기' })}
         <div class="sub-in"><span class="sub-l">언제</span>${whenPicker(p + '.when', r.when)}</div>
         ${goals.length ? `<div class="sub-in"><span class="sub-l">어떤 목표의 첫걸음인가요? <i>(선택)</i></span><div class="chips small">${goals.map((g) => chip(cut(t(g.text), 18), { on: r.goalId === g.id, data: { act: 'set', path: p + '.goalId', val: JSON.stringify(g.id), toggle: '1' } })).join('')}</div></div>` : ''}`, { tpl: 'first' })}</section>${needHint()}`;
@@ -303,7 +303,7 @@ const pBlock = {
   id: 'p-block', chapter: 'first', title: '길이 막히면', theme: 'day', group: '첫걸음·대비',
   render() {
     const nexts = filled(S.review.regret.items, 'next');
-    return `<header class="sh"><p class="eyebrow">계획 · 길이 막히면</p><h1>내년에도 찾아올 것 같은<br>힘든 순간은?</h1></header>
+    return `<header class="sh"><h1>내년에도 찾아올 것 같은<br>힘든 순간은?</h1></header>
       ${nexts.length ? `<button type="button" class="pick" data-act="importNext">올해 "다음엔 이렇게"에서 가져오기</button>` : ''}
       <section class="blk">${rows('plan.blocks', S.plan.blocks, (r, j, p) => `<div class="pair">
         <span class="pair-l">상황</span>${chipSelect(p + '.chip', [...BLOCK_CHIPS, { value: 'custom', label: '직접 입력' }], { cls: 'small' })}
@@ -333,7 +333,7 @@ const pDaily = {
   id: 'p-daily', chapter: 'first', title: '매일 걷는 길', theme: 'day', group: '첫걸음·대비',
   render() {
     const hs = habitGoals();
-    return `<header class="sh"><p class="eyebrow">계획 · 매일 걷는 길</p><h1>매일 걷는 길을<br>일상에 끼워 넣어요</h1><p class="guide-note">${hs.length ? '이어가는 목표를 하나 고르고, 하루 중 언제 할지 정해보세요.' : '이어가는 목표가 없다면, 일상에 넣고 싶은 습관을 직접 적어보세요.'}</p></header>
+    return `<header class="sh"><h1>매일 걷는 길을<br>일상에 끼워 넣어요</h1><p class="guide-note">${hs.length ? '이어가는 목표를 하나 고르고, 하루 중 언제 할지 정해보세요.' : '이어가는 목표가 없다면, 일상에 넣고 싶은 습관을 직접 적어보세요.'}</p></header>
       <section class="blk">${rows('plan.daily', S.plan.daily, (r, j, p) => `
         <div class="sub-in"><span class="sub-l">어떤 길인가요?</span><div class="chips small">${hs.map((g) => chip(cut(t(g.text), 18), { on: r.goalId === g.id, data: { act: 'set', path: p + '.goalId', val: JSON.stringify(g.id) } })).join('')}${chip('직접 추가', { on: r.goalId === 'custom', cls: 'ghost-chip', data: { act: 'set', path: p + '.goalId', val: '"custom"' } })}</div>
         ${r.goalId === 'custom' ? field(p + '.text', { placeholder: '예: 자기 전 스트레칭' }) : ''}</div>
@@ -361,7 +361,7 @@ const pDaily = {
 const pPack = {
   id: 'p-pack', chapter: 'first', title: '짐 챙기기', theme: 'day', group: '첫걸음·대비',
   render() {
-    return `<header class="sh"><p class="eyebrow">계획 · 짐 챙기기</p><h1>내년에 나를 지탱해줄 것은<br>무엇인가요?</h1></header>
+    return `<header class="sh"><h1>내년에 나를 지탱해줄 것은<br>무엇인가요?</h1></header>
       <section class="blk">${rows('plan.pack', S.plan.pack, (r, j, p) => `
         ${chipSelect(p + '.kind', [...PACK_CHIPS, { value: 'custom', label: '직접 입력' }], { cls: 'small' })}
         ${r.kind === 'custom' ? field(p + '.custom', { single: true, placeholder: '종류', maxlength: 10, cls: 'in-sub' }) : ''}
@@ -420,7 +420,7 @@ const pPost = {
     const P = S.plan.post;
     const maxCustom = Math.max(1, 3 - pickedCount());
     while (P.custom.length > maxCustom && !has(P.custom[P.custom.length - 1])) P.custom.pop();
-    return `<header class="sh"><p class="eyebrow">계획 · 엽서</p><h1>2027년 12월 31일의 나에게<br>묻고 싶은 질문을 골라보세요</h1>
+    return `<header class="sh"><h1>2027년 12월 31일의 나에게<br>묻고 싶은 질문을 골라보세요</h1>
         <p class="guide-note">답은 지금 쓰지 않아요. PDF 마지막 장에 질문이 봉투에 담겨 있고, 그날 열어보면 돼요.</p></header>
       <section class="blk"><p class="hint">한 개에서 세 개까지 골라주세요.${total ? ` 지금 ${total}개 골랐어요.` : ''}</p>
         ${groups.map((g) => `<div class="qgrp"><span class="sub-l">${e(g)}</span><div class="chips col">${qs.filter((x) => x.group === g).map((x) => chip(x.text, { on: picked.has(x.key), cls: 'qchip', data: { act: 'postPick', key: x.key } })).join('')}</div></div>`).join('')}</section>
@@ -442,7 +442,7 @@ const boarding = {
   id: 'boarding', chapter: 'boarding', title: '탑승권', theme: 'day', hideNav: true, wide: true,
   render() {
     return `<div class="result">
-      <header class="sh center"><p class="eyebrow">출발 준비 완료</p><h1>탑승권이 나왔어요.</h1></header>
+      <header class="sh center"><h1>탑승권이 나왔어요.</h1></header>
       <div class="pass-wrap">${boardingHTML()}</div>
       <div class="result-btns">
         <button type="button" class="btn ghost" data-act="saveBoarding">탑승권 이미지 저장</button>

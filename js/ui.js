@@ -38,10 +38,10 @@ export function rows(path, arr, renderRow, o = {}) {
   const max = o.max ?? 3;
   const out = arr.map((row, i) => `<div class="row${o.rowCls ? ' ' + o.rowCls : ''}" data-row="${i}">
       <div class="row-body">${renderRow(row, i, `${path}.${i}`)}</div>
-      ${arr.length > 1 ? `<button type="button" class="row-del" data-act="delRow" data-path="${path}" data-idx="${i}" aria-label="이 칸 지우기">×</button>` : ''}
+      ${arr.length > 1 ? `<button type="button" class="row-del" data-act="delRow" data-path="${path}" data-idx="${i}" aria-label="이 칸 지우기">${ICON.x}</button>` : ''}
     </div>`);
   const canAdd = max === Infinity || arr.length < max;
-  return `<div class="rows" data-rows="${path}">${out.join('')}</div>${canAdd ? `<button type="button" class="add" data-act="addRow" data-path="${path}" data-tpl="${o.tpl || ''}">＋ ${e(o.addLabel || '하나 더 적기')}</button>` : ''}`;
+  return `<div class="rows" data-rows="${path}">${out.join('')}</div>${canAdd ? `<button type="button" class="add" data-act="addRow" data-path="${path}" data-tpl="${o.tpl || ''}">${ICON.plus}${e(o.addLabel || '하나 더 적기')}</button>` : ''}`;
 }
 
 // 선택 보조 입력 (접어둠)
@@ -67,3 +67,16 @@ export function list(items) {
 export function refBlock(title, inner) {
   return `<section class="ref-sec"><h4>${e(title)}</h4>${inner}</section>`;
 }
+
+// 선 아이콘 (한 가지 굵기로 직접 그림)
+const svg = (d, vb = '0 0 16 16') => `<svg class="ic" viewBox="${vb}" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${d}</g></svg>`;
+export const ICON = {
+  x: svg('<path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/>'),
+  up: svg('<path d="M8 12.5v-9M4.5 7L8 3.5 11.5 7"/>'),
+  down: svg('<path d="M8 3.5v9M4.5 9L8 12.5 11.5 9"/>'),
+  grip: svg('<path d="M3 5.5h10M3 8h10M3 10.5h10"/>'),
+  plus: svg('<path d="M8 3.5v9M3.5 8h9"/>'),
+  minus: svg('<path d="M3.5 8h9"/>'),
+  plane: svg('<path d="M2 9.2l12-5.4-3.2 9.4-3-3.2-2.3 2.5.3-3.6z"/><path d="M7.8 10l6.2-6.2"/>'),
+  list: svg('<path d="M5.5 4.5h8M5.5 8h8M5.5 11.5h8"/><path d="M2.5 4.5h.01M2.5 8h.01M2.5 11.5h.01" stroke-width="2"/>'),
+};

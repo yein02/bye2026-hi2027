@@ -1,9 +1,9 @@
 // 시작 화면 + 회고 편 (밤)
-import { S, has, t, filled, firstOf, monthEmos, emoName, hiLo, escapeHTML as e } from './state.js';
+import { S, has, t, filled, firstOf, monthEmos, emoName, hiLo, fmtDate, escapeHTML as e } from './state.js';
 import { EMO_GROUPS, KIND_CHIPS, QUARTER_LABEL } from './data.js';
-import { field, chip, chipSelect, rows, optional, q, needHint, list, refBlock } from './ui.js';
+import { field, chip, chipSelect, rows, optional, q, needHint, list, refBlock, ICON } from './ui.js';
 import { mountChart } from './chart.js';
-import { receiptHTML } from './outputs.js';
+import { receiptHTML, barcodeSVG } from './outputs.js';
 
 const M = (i) => `${i + 1}월`;
 
@@ -39,22 +39,22 @@ const start = {
   render() {
     const resume = S.started;
     return `<div class="start">
-      <div class="sign" aria-label="2026 연말 정산소">
-        <div class="sign-top"><span>OPEN</span><span>EST. 2026</span></div>
-        <h1 class="sign-title"><span class="yr">2026</span>연말 정산소</h1>
-        <div class="sign-bot"><span>RECEIPTS</span><span>·</span><span>DEPARTURES</span></div>
+      <div class="slip">
+        <p class="slip-star">★ ★ ★</p>
+        <h1 class="slip-title"><span>2026</span>연말 정산소</h1>
+        <p class="slip-lead">올해를 정산하고, 2027로 출발하는 곳.</p>
+        <div class="slip-cut"></div>
+        <label class="slip-row slip-nick"><span>손님</span>${field('nickname', { single: true, placeholder: '닉네임을 적어주세요', maxlength: 12, aria: '닉네임' })}</label>
+        <p class="slip-hint">본명이 아니어도 괜찮아요. 영수증과 탑승권, PDF에 이 이름이 찍혀요.</p>
+        <div class="slip-row"><span>일시</span><span>${fmtDate(new Date().toISOString())}</span></div>
+        <div class="slip-cut"></div>
+        <ul class="slip-items">
+          <li>앨범과 캘린더를 옆에 켜두고 시작하세요.</li>
+          <li>입력한 내용은 자동으로 저장돼요. 닫았다가 다시 열면 이어서 할 수 있어요.</li>
+          <li>회고부터 새해 계획까지 모두 마치면 PDF를 받을 수 있어요.</li>
+        </ul>
+        ${barcodeSVG('yeonmal-2026', 200, 34)}
       </div>
-      <p class="lead">올해를 정산하고, 2027로 출발하는 곳.</p>
-      <label class="nick">
-        <span class="lbl">영수증에 찍힐 이름</span>
-        ${field('nickname', { single: true, placeholder: '닉네임', maxlength: 12, aria: '닉네임' })}
-        <span class="hint">본명이 아니어도 괜찮아요.</span>
-      </label>
-      <ul class="guide">
-        <li>앨범과 캘린더를 옆에 켜두고 시작하세요.</li>
-        <li>입력한 내용은 자동으로 저장돼요. 닫았다가 다시 열면 이어서 할 수 있어요.</li>
-        <li>회고부터 새해 계획까지 모두 마치면 PDF를 받을 수 있어요.</li>
-      </ul>
       <div class="start-btns">
         ${resume
           ? `<button type="button" class="btn primary" data-act="resume">이어서 하기</button>
@@ -84,10 +84,10 @@ function monthScreen(i) {
           ${chipSelect(`months.${i}.emotions.${custom}.group`, EMO_GROUPS.map((g) => ({ value: g.id, label: g.label })), { cls: 'group-pick' })}
         </div>` : '';
       let moreBtn = '';
-      if (emos.length === 1 && !m.moreEmo) moreBtn = `<button type="button" class="add" data-act="moreEmo" data-m="${i}">＋ 하나 더 고르기</button>`;
+      if (emos.length === 1 && !m.moreEmo) moreBtn = `<button type="button" class="add" data-act="moreEmo" data-m="${i}">${ICON.plus}하나 더 고르기</button>`;
       else if (m.moreEmo) moreBtn = `<button type="button" class="add" data-act="lessEmo" data-m="${i}">하나만 고르기</button>`;
       const sc = m.score;
-      return `<header class="sh"><p class="eyebrow">회고 · 월별 정리</p><h1>${M(i)}</h1><p class="sub">${sub}</p>
+      return `<header class="sh"><h1>${M(i)}</h1><p class="sub">${sub}</p>
         ${i === 0 ? `<p class="guide-note">앨범과 캘린더를 보면서 적어보세요. 맨 위 칸의 사건이 영수증에 찍혀요.</p>` : ''}</header>
       <section class="blk">
         ${q(i === 11 ? '지금까지 있었던 일' : '이 달에 있었던 일')}
@@ -134,7 +134,7 @@ function monthScreen(i) {
 const flow = {
   id: 'flow', chapter: 'flow', title: '올해의 흐름', theme: 'night', wide: true, nextLabel: '분기별로 보기',
   render() {
-    return `<header class="sh"><p class="eyebrow">회고 · 올해의 흐름</p><h1>올해의 흐름이에요.</h1><p class="sub">이제 석 달씩 나눠서 살펴볼게요.</p></header>
+    return `<header class="sh"><h1>올해의 흐름이에요.</h1><p class="sub">이제 석 달씩 나눠서 살펴볼게요.</p></header>
       ${chartRef({ height: 300, big: true })}
       ${legend()}`;
   },
@@ -151,7 +151,7 @@ function quarterScreen(qi) {
     id: 'q' + qi, chapter: 'quarter', title: QUARTER_LABEL[qi], theme: 'night', group: '분기별 정리', refOpen: true, refFirst: true,
     render() {
       const p = `quarters.${qi}`;
-      return `<header class="sh"><p class="eyebrow">회고 · 분기별 정리</p><h1>${QUARTER_LABEL[qi]}</h1></header>
+      return `<header class="sh"><h1>${QUARTER_LABEL[qi]}</h1></header>
         <section class="blk">${q('이 분기를 한 줄로 정리한다면?')}${field(p + '.line', { placeholder: '한 줄로 적어보세요' })}</section>
         <section class="blk">${q('이 분기의 이름을 붙여주세요.')}${field(p + '.name', { single: true, placeholder: '예: 버티던 봄', maxlength: 16 })}</section>
         <section class="blk">${q('이 분기에 가장 크게 달라진 것은?', '사람, 생각, 환경, 습관 중 무엇이든 괜찮아요.')}${field(p + '.change', { placeholder: '달라진 것' })}</section>
@@ -178,7 +178,7 @@ function quarterScreen(qi) {
 const yearMap = {
   id: 'map', chapter: 'quarter', title: '올해의 지도', theme: 'night', wide: true, group: '분기별 정리',
   render() {
-    return `<header class="sh"><p class="eyebrow">회고 · 올해의 지도</p><h1>올해의 지도예요.</h1><p class="sub">처음 본 그래프에 분기 이름이 붙었어요.</p></header>
+    return `<header class="sh"><h1>올해의 지도예요.</h1><p class="sub">처음 본 그래프에 분기 이름이 붙었어요.</p></header>
       ${chartRef({ labels: true, height: 300, big: true })}
       <p class="hint center">고치고 싶은 곳이 있다면 그 분기로 돌아가서 고칠 수 있어요.</p>
       <div class="chips center">${[0, 1, 2, 3].map((qi) => chip(t(S.quarters[qi].name) || `${qi + 1}분기`, { data: { act: 'go', step: 'q' + qi } })).join('')}</div>`;
@@ -200,7 +200,7 @@ function pickBtn(target, order, label = '목록에서 고르기') {
 const rvProud = {
   id: 'rv-proud', chapter: 'review', title: '뿌듯했던 것', theme: 'night', group: '돌아보기',
   render() {
-    return `<header class="sh"><p class="eyebrow">회고 · 돌아보기</p><h1>뿌듯했던 것</h1></header>
+    return `<header class="sh"><h1>뿌듯했던 것</h1></header>
       <section class="blk">${q('올해 가장 뿌듯했던 것은?', '월별 기록에서 최대 세 개 고르거나, 직접 써도 좋아요.')}
         ${pickBtn('review.proud.items')}
         ${itemRows('review.proud.items', S.review.proud.items, '뿌듯했던 것')}
@@ -214,7 +214,7 @@ const rvCharge = {
   id: 'rv-charge', chapter: 'review', title: '충전과 방전', theme: 'night', group: '돌아보기',
   render() {
     const { hi, lo } = hiLo();
-    return `<header class="sh"><p class="eyebrow">회고 · 돌아보기</p><h1>충전과 방전</h1><p class="sub">사건, 사람, 장소, 습관 모두 괜찮아요.</p></header>
+    return `<header class="sh"><h1>충전과 방전</h1><p class="sub">사건, 사람, 장소, 습관 모두 괜찮아요.</p></header>
       <section class="blk">${q('올해 나를 채워준 것은?')}
         ${hi != null ? `<div class="spot"><span class="spot-l">가장 좋았던 달 · ${M(hi)}</span>${eventsOf(hi).map((x) => chip(x, { cls: 'ev', data: { act: 'pickOne', target: 'review.charge.items', text: x } })).join('')}</div>` : ''}
         ${pickBtn('review.charge.items', 'hi')}
@@ -240,7 +240,7 @@ const rvLearn = {
     const L = S.review.learn;
     const f = L.items.map((x, i) => ({ x, i })).filter((o) => has(o.x.text));
     const best = f.length >= 2 ? `<div class="best">${q('그중 가장 큰 배움은?')}<div class="chips col">${f.map((o) => chip(t(o.x.text), { on: L.best === o.i, data: { act: 'set', path: 'review.learn.best', val: String(o.i) } })).join('')}</div></div>` : '';
-    return `<header class="sh"><p class="eyebrow">회고 · 돌아보기</p><h1>올해의 배움</h1></header>
+    return `<header class="sh"><h1>올해의 배움</h1></header>
       <section class="blk">${q('올해 새로 알게 된 것은?')}
         ${rows('review.learn.items', L.items, (r, j, p) => `${field(p + '.text', { placeholder: '새로 알게 된 것' })}<div class="sub-in"><span class="sub-l">어디서 배웠나요?</span>${field(p + '.where', { placeholder: '책, 사람, 실수, 여행…', cls: 'in-sub' })}</div>`, { tpl: 'learn' })}
         ${best}
@@ -259,7 +259,7 @@ const rvLearn = {
 const rvRegret = {
   id: 'rv-regret', chapter: 'review', title: '아쉬운 일', theme: 'night', group: '돌아보기',
   render() {
-    return `<header class="sh"><p class="eyebrow">회고 · 돌아보기</p><h1>아쉬운 일</h1><p class="guide-note">2027 계획 전의 가벼운 워밍업이에요. 거창하지 않아도 돼요.</p></header>
+    return `<header class="sh"><h1>아쉬운 일</h1><p class="guide-note">2027 계획 전의 가벼운 워밍업이에요. 거창하지 않아도 돼요.</p></header>
       <section class="blk">
         ${rows('review.regret.items', S.review.regret.items, (r, j, p) => `<div class="pair">
           <span class="pair-l">아쉬웠던 일</span>${field(p + '.text', { placeholder: '올해 아쉬웠던 일은?' })}
@@ -280,7 +280,7 @@ const rvRegret = {
 const rvThanks = {
   id: 'rv-thanks', chapter: 'review', title: '고마운 사람', theme: 'night', group: '돌아보기',
   render() {
-    return `<header class="sh"><p class="eyebrow">회고 · 돌아보기</p><h1>고마운 사람</h1><p class="guide-note">사람이 아니어도 괜찮아요. 올해를 지탱해준 장소, 음악, 습관도 좋아요.</p></header>
+    return `<header class="sh"><h1>고마운 사람</h1><p class="guide-note">사람이 아니어도 괜찮아요. 올해를 지탱해준 장소, 음악, 습관도 좋아요.</p></header>
       <section class="blk">${q('올해 고마웠던 사람, 혹은 무언가는?')}
         ${rows('review.thanks.items', S.review.thanks.items, (r, j, p) => `${field(p + '.name', { single: true, placeholder: '이름 또는 대상', maxlength: 30 })}<div class="sub-in"><span class="sub-l">이유 한 줄</span>${field(p + '.reason', { placeholder: '왜 고마웠나요?', cls: 'in-sub' })}</div>`, { tpl: 'thanks', max: Infinity, addLabel: '한 명 더 추가' })}
         ${optional('review.thanks.more', '더 적기', '더 하고 싶은 이야기')}</section>${needHint()}`;
@@ -301,11 +301,11 @@ const emDrop = {
   render() {
     const E = S.empty;
     if (E.dropped) {
-      return `<header class="sh"><p class="eyebrow">회고 · 비우기</p><h1>버리고 갈 것</h1></header>
+      return `<header class="sh"><h1>버리고 갈 것</h1></header>
         <div class="done-msg"><p class="big">잘 버렸어요.<br>한결 가벼워졌길 바라요.</p>
         <button type="button" class="link small" data-act="undrop">버린 것 다시 고치기</button></div>`;
     }
-    return `<header class="sh"><p class="eyebrow">회고 · 비우기</p><h1>올해에 버리고 가는 것은 무엇인가요?</h1>
+    return `<header class="sh"><h1>올해에 버리고 가는 것은 무엇인가요?</h1>
         <p class="guide-note">올해 나를 무겁게 했던 것을 적어보세요. 습관도, 감정도, 사람도 괜찮아요.</p></header>
       <section class="blk drop-zone">${emptyRows('empty.drop', E.drop, '버리고 갈 것')}</section>
       <div class="act-row"><button type="button" class="btn primary" data-act="drop">버리기</button>${trashSVG()}</div>${needHint()}`;
@@ -327,12 +327,12 @@ const emKeep = {
   render() {
     const E = S.empty;
     if (E.kept) {
-      return `<header class="sh"><p class="eyebrow">회고 · 비우기</p><h1>챙겨갈 것</h1></header>
+      return `<header class="sh"><h1>챙겨갈 것</h1></header>
         <div class="done-msg">${bagSVG()}<p class="big">가방에 잘 챙겼어요.</p>
         <ul class="tags">${filled(E.keep).map((x) => `<li>${e(t(x.text))}</li>`).join('')}</ul>
         <button type="button" class="link small" data-act="unkeep">챙긴 것 다시 고치기</button></div>`;
     }
-    return `<header class="sh"><p class="eyebrow">회고 · 비우기</p><h1>내년에도 챙기고 싶은 것은 무엇인가요?</h1>
+    return `<header class="sh"><h1>내년에도 챙기고 싶은 것은 무엇인가요?</h1>
         <p class="guide-note">올해 나를 채워준 것 중, 내년에도 함께하고 싶은 것을 적어보세요.</p></header>
       <section class="blk keep-zone">${emptyRows('empty.keep', E.keep, '챙겨갈 것')}</section>
       <div class="act-row"><button type="button" class="btn primary" data-act="keep">챙기기</button>${bagSVG()}</div>${needHint()}`;
@@ -362,7 +362,7 @@ const fin = {
   id: 'fin', chapter: 'finish', title: '마무리', theme: 'night', nextLabel: '영수증 받기',
   render() {
     const F = S.finish;
-    return `<header class="sh"><p class="eyebrow">회고 · 마무리</p><h1>올해를 마무리해요</h1><p class="guide-note">분기 이름과 그래프를 보면서 써보세요. 길지 않아도 괜찮아요.</p></header>
+    return `<header class="sh"><h1>올해를 마무리해요</h1><p class="guide-note">분기 이름과 그래프를 보면서 써보세요. 길지 않아도 괜찮아요.</p></header>
       <section class="blk">${q('올해를 한 문장으로 정리한다면?', '"올해는 ___한 해였다"')}${field('finish.sentence', { placeholder: '올해는 …한 해였다', big: true })}</section>
       <section class="blk">${q('방금 쓴 문장을 한 단어로 줄인다면?', '이 단어가 영수증에 도장처럼 크게 찍혀요.')}
         <blockquote class="echo" data-echo="finish.sentence">${has(F.sentence) ? e(t(F.sentence)) : '<span class="muted">위에 문장을 먼저 써주세요</span>'}</blockquote>
@@ -392,7 +392,7 @@ const receipt = {
   id: 'receipt', chapter: 'receipt', title: '영수증', theme: 'night', hideNav: true, wide: true,
   render() {
     return `<div class="result">
-      <header class="sh center"><p class="eyebrow">정산 완료</p><h1>올해의 영수증이 나왔어요</h1></header>
+      <header class="sh center"><h1>올해의 영수증이 나왔어요</h1></header>
       <div class="printer"><div class="slot"></div><div class="paper-out">${receiptHTML()}</div></div>
       <div class="result-btns">
         <button type="button" class="btn ghost" data-act="saveReceipt">영수증 이미지 저장</button>

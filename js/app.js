@@ -4,6 +4,7 @@ import {
   goalsOfArea, starGoals, fmtDate, escapeHTML as e,
 } from './state.js';
 import { AREA_CHIPS } from './data.js';
+import { ICON } from './ui.js';
 import { RETRO } from './retro.js';
 import { planSteps, pickedCount, postQuestions } from './plan.js';
 import { mountChart } from './chart.js';
@@ -82,7 +83,7 @@ function header(sc) {
   top.hidden = false;
   const chIdx = CHAPTERS.findIndex((c) => c.id === sc.chapter);
   const segs = CHAPTERS.map((c, i) => `<span class="seg${i < chIdx ? ' done' : ''}${i === chIdx ? ' now' : ''}${c.night ? ' n' : ' d'}"></span>`).join('');
-  const label = sc.group ? `${sc.group} · ${sc.title}` : sc.title;
+  const label = sc.title;
   top.innerHTML = `<a class="brand" href="#start" data-act="go" data-step="start" aria-label="처음 화면">연말 정산소</a>
     <button type="button" class="prog" data-act="steps" aria-label="진행 단계 보기"><span class="segs">${segs}</span><span class="prog-l">${e(label)}</span></button>
     <button type="button" class="menu-btn" data-act="menu" aria-label="메뉴"><i></i><i></i><i></i></button>`;
@@ -260,7 +261,7 @@ const ACT = {
     const a = el.closest('.ref');
     a.classList.toggle('open');
     el.setAttribute('aria-expanded', a.classList.contains('open'));
-    el.textContent = a.classList.contains('open') ? '접기' : '앞에서 쓴 것 보기';
+    el.textContent = a.classList.contains('open') ? '앞에서 쓴 것 접기' : '앞에서 쓴 것 보기';
   },
   set(el) {
     const path = el.dataset.path;
@@ -437,7 +438,7 @@ app.addEventListener('keydown', (ev) => {
 const sheet = $('#sheet');
 function openSheet(html, o = {}) {
   sheet.innerHTML = `<div class="sheet-bg" data-close></div><div class="sheet-card${o.cls ? ' ' + o.cls : ''}" role="dialog" aria-modal="true">
-    <button type="button" class="sheet-x" data-close aria-label="닫기">×</button>${html}</div>`;
+    <button type="button" class="sheet-x" data-close aria-label="닫기">${ICON.x}</button>${html}</div>`;
   sheet.hidden = false;
   document.body.classList.add('locked');
   requestAnimationFrame(() => sheet.classList.add('show'));
