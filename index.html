@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2026 연말 정산소</title>
+<meta name="description" content="올해를 정산하고, 2027로 출발하는 곳.">
+<meta name="theme-color" content="#141920">
+<meta property="og:title" content="2026 연말 정산소">
+<meta property="og:description" content="올해를 정산하고, 2027로 출발하는 곳.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/fonts.css" as="style">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="night">
+<div id="sky" aria-hidden="true">
+  <div class="sky-night"><div class="moon"></div><div class="sea"><div class="moonpath"></div></div></div>
+  <div class="sky-day"><div class="caustic c1"></div><div class="caustic c2"></div><div class="horizon"></div></div>
+</div>
+<header id="top" hidden></header>
+<main id="app" class="screen"></main>
+<div id="sheet" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px;color:#eee">이 사이트는 자바스크립트가 켜져 있어야 쓸 수 있어요.</p></noscript>
+<script src="vendor/html2canvas-pro.min.js" defer></script>
+<script src="vendor/jspdf.umd.min.js" defer></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
