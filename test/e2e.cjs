@@ -46,7 +46,8 @@ async function blobToFile(page, expr, file) {
     results[`${label}-manual-next-enabled`] = nextOk;
     await page.screenshot({ path: `${out}/${label}-01-month-typed.png`, fullPage: true });
 
-    // 2) 예시 기록 넣기
+    // 2) 예시 기록 넣기 (앞에서 입력한 내용의 자동 저장 타이머가 끝난 뒤에)
+    await page.waitForTimeout(800);
     await page.evaluate((f) => { localStorage.setItem('yeonmal-2026-v1', f); }, fixture);
     await page.reload();
     await page.waitForSelector('#app');
