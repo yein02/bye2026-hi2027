@@ -10,9 +10,10 @@ export function field(path, o = {}) {
   const cls = ['in', o.cls || '', o.big ? 'in-big' : ''].join(' ').trim();
   const lab = o.aria || o.placeholder || '';
   if (o.single) {
-    return `<input class="${cls}" type="text" data-path="${path}" value="${e(v)}" placeholder="${e(o.placeholder || '')}"${ml} aria-label="${e(lab)}" autocomplete="off" enterkeyhint="done">`;
+    return `<input class="${cls}" type="text" data-path="${path}" value="${e(v)}" placeholder="${e(o.placeholder || '')}"${ml} aria-label="${e(lab)}" autocomplete="off" enterkeyhint="next">`;
   }
-  return `<textarea class="${cls}" data-path="${path}" rows="1" placeholder="${e(o.placeholder || '')}"${ml} aria-label="${e(lab)}">${e(v)}</textarea>`;
+  const multi = o.multi ? ' data-multi="1" enterkeyhint="enter"' : ' enterkeyhint="next"';
+  return `<textarea class="${cls}" data-path="${path}" rows="1" placeholder="${e(o.placeholder || '')}"${ml} aria-label="${e(lab)}"${multi}>${e(v)}</textarea>`;
 }
 
 // 칩 하나
@@ -45,9 +46,9 @@ export function rows(path, arr, renderRow, o = {}) {
 }
 
 // 선택 보조 입력 (접어둠)
-export function optional(path, label, placeholder) {
+export function optional(path, label, placeholder, cls = '') {
   const v = getPath(path) || '';
-  return `<details class="opt"${v ? ' open' : ''}><summary>${e(label)} <span class="muted">(선택)</span></summary>${field(path, { placeholder })}</details>`;
+  return `<details class="opt${cls ? ' ' + cls : ''}"${v ? ' open' : ''}><summary>${e(label)} <span class="muted">(선택)</span></summary>${field(path, { placeholder, multi: cls === 'note' })}</details>`;
 }
 
 export function q(title, hint) {

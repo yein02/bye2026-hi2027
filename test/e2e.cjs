@@ -64,6 +64,18 @@ async function blobToFile(page, expr, file) {
       if (v === false) errors.push(`[${label}] ${id}: 다음 버튼이 막혀 있음 (예시 기록 기준)`);
     }
 
+    // 2b) '다음' 버튼만 눌러 처음부터 끝까지 순서대로 가는지
+    await page.evaluate(() => { const a = window.__yeonmal.steps(); window.__yeonmal.go(a[1]); });
+    for (let i = 0; i < ids.length; i++) {
+      const before = await page.evaluate(() => window.__yeonmal.S.step);
+      if (before === 'boarding') break;
+      const want = ids[ids.indexOf(before) + 1];
+      await page.evaluate(() => { const b = document.querySelector('.foot .next') || document.querySelector('#app [data-act="next"]'); if (b) b.click(); });
+      await page.waitForFunction((b) => window.__yeonmal.S.step !== b, before, { timeout: 8000 }).catch(() => {});
+      const after = await page.evaluate(() => window.__yeonmal.S.step);
+      if (after !== want) { errors.push(`[${label}] ${before}에서 다음 → ${after} (기대: ${want})`); break; }
+    }
+
     // 3) 결과물
     await page.evaluate(() => window.__yeonmal.go('boarding'));
     await page.evaluate(() => document.fonts.ready);
@@ -72,7 +84,11 @@ async function blobToFile(page, expr, file) {
       results.boardingPNG = await blobToFile(page, 'window.__yeonmal.boardingPNG(true)', `${out}/boarding-tall.png`);
       results.boardingPNGwide = await blobToFile(page, 'window.__yeonmal.boardingPNG(false)', `${out}/boarding-wide.png`);
       const t0 = Date.now();
+      // 느린 망 흉내: PDF를 만드는 동안 처음 몇 번의 CSS 요청을 늦춤
+      let cssN = 0;
+      await page.route(/\.css$/, async (r) => { cssN++; if (cssN <= 4) await new Promise((x) => setTimeout(x, 2000)); r.continue(); });
       results.pdf = await blobToFile(page, 'window.__yeonmal.buildPDF()', `${out}/report.pdf`);
+      await page.unroute(/\.css$/);
       results.pdfSeconds = (Date.now() - t0) / 1000;
       // 화면의 [PDF로 받기] 버튼도 실제로 눌러 봄
       await page.click('[data-act="savePDF"]');

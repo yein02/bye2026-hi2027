@@ -4,7 +4,7 @@ set -u
 OUT="$1"
 cd "$OUT"
 pdfinfo report.pdf | tee pdfinfo.txt
-pdftoppm -r 110 -png report.pdf page
+pdftoppm -r 160 -png report.pdf page
 fail=0
 ocr() { tesseract "$1" stdout -l kor+eng --psm "$2" 2>/dev/null | tr -d ' \n'; }
 check() { # 파일, 찾을 낱말...

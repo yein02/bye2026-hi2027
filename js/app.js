@@ -109,6 +109,7 @@ function render(changed = true) {
     mountChart(el, { ...o, height: big ? 380 : o.height, theme: sc.theme === 'night' ? 'night' : 'paper' });
   });
   app.querySelectorAll('textarea.in').forEach(autoGrow);
+  setEnterHints();
   if (changed) {
     window.scrollTo(0, 0);
     app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter');
@@ -241,12 +242,12 @@ const ACT = {
     const sc = current();
     if (sc.valid() !== true) return;
     const all = steps();
-    const k = all.indexOf(sc);
+    const k = all.findIndex((x) => x.id === sc.id);
     if (k < all.length - 1) go(all[k + 1].id);
   },
   prev() {
     const all = steps();
-    const k = all.indexOf(current());
+    const k = all.findIndex((x) => x.id === current().id);
     if (k > 0) go(all[k - 1].id);
   },
   go(el) { go(el.dataset.step); },
@@ -426,13 +427,43 @@ document.addEventListener('click', (ev) => {
   fn(el, ev);
 });
 
-// 엔터로 다음 칸 (한 줄 입력)
+// 엔터로 다음 칸: 키보드에 '다음'을 띄우고, 누르면 다음 입력 칸으로 넘어감
+const TEXT_FIELDS = 'input.in[type="text"], textarea.in';
+function visibleFields() {
+  return [...app.querySelectorAll(TEXT_FIELDS)].filter((f) => f.offsetParent !== null && !f.disabled && !f.readOnly);
+}
+function setEnterHints() {
+  const fs = visibleFields();
+  fs.forEach((f, i) => { if (!f.dataset.multi) f.setAttribute('enterkeyhint', i < fs.length - 1 ? 'next' : 'done'); });
+}
+let lastMove = 0;
+function moveNext(from) {
+  const now = Date.now();
+  if (now - lastMove < 150) return;
+  lastMove = now;
+  const fs = visibleFields();
+  const nx = fs[fs.indexOf(from) + 1];
+  if (nx) {
+    nx.focus({ preventScroll: true });
+    nx.scrollIntoView({ block: 'center', behavior: reduce() ? 'auto' : 'smooth' });
+    const n = nx.value.length;
+    try { nx.setSelectionRange(n, n); } catch (e) {}
+  } else from.blur();
+}
+const isLineField = (el) => el && el.matches && el.matches(TEXT_FIELDS) && !el.dataset.multi;
 app.addEventListener('keydown', (ev) => {
-  if (ev.key === 'Enter' && ev.target.tagName === 'INPUT' && ev.target.type === 'text' && !ev.isComposing) {
+  if (ev.key !== 'Enter' || ev.shiftKey || ev.isComposing || !isLineField(ev.target)) return;
+  ev.preventDefault();
+  moveNext(ev.target);
+});
+// 안드로이드 한글 자판은 엔터를 keydown 대신 줄바꿈 입력으로 보내기도 함
+app.addEventListener('beforeinput', (ev) => {
+  if ((ev.inputType === 'insertLineBreak' || ev.inputType === 'insertParagraph') && isLineField(ev.target)) {
     ev.preventDefault();
-    ev.target.blur();
+    moveNext(ev.target);
   }
 });
+app.addEventListener('toggle', setEnterHints, true);
 
 // ───── 시트(아래에서 올라오는 창) ─────
 const sheet = $('#sheet');
@@ -742,21 +773,45 @@ function playDrop() {
   const pr = paper.getBoundingClientRect();
   const dx = tr.left + tr.width / 2 - (pr.left + pr.width / 2);
   const dy = tr.top + tr.height / 2 - (pr.top + pr.height / 2);
-  const poly = (pts) => `polygon(${pts.map(([a, b]) => `${a}% ${b}%`).join(',')})`;
-  const rect = poly([[0, 0], [25, 0], [50, 0], [75, 0], [100, 0], [100, 25], [100, 50], [100, 75], [100, 100], [75, 100], [50, 100], [25, 100], [0, 100], [0, 75], [0, 50], [0, 25]]);
-  const mid = poly([[6, 8], [30, 3], [52, 10], [78, 2], [95, 9], [90, 30], [99, 52], [91, 76], [96, 94], [72, 97], [50, 90], [27, 99], [4, 93], [10, 70], [2, 48], [9, 27]]);
-  const ball = poly([[30, 14], [42, 6], [57, 10], [70, 8], [83, 22], [88, 38], [92, 55], [85, 72], [74, 88], [58, 92], [44, 95], [28, 86], [16, 74], [10, 56], [12, 38], [20, 24]]);
+  // 종이 크기와 상관없이 둥글게 우그러진 공이 되도록 픽셀 단위로 모양을 잡음
+  const W = pr.width, H = pr.height, cx = W / 2, cy = H / 2;
+  const N = 18, R = Math.min(W, H) * 0.47;
+  const jag = [1, .84, .97, .8, .95, .88, 1, .82, .93, .86, .99, .8, .92, .87, 1, .83, .95, .86];
+  const edge = (k) => { // 사각형 둘레를 따라 N등분한 점
+    const ang = (k / N) * Math.PI * 2 - Math.PI / 2;
+    const dx = Math.cos(ang), dy = Math.sin(ang);
+    const t = Math.min(cx / Math.abs(dx || 1e-6), cy / Math.abs(dy || 1e-6));
+    return [cx + dx * t, cy + dy * t, ang];
+  };
+  const px = (pts) => `polygon(${pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',')})`;
+  const rectPts = [], midPts = [], ballPts = [];
+  for (let k = 0; k < N; k++) {
+    const [ex, ey, ang] = edge(k);
+    const r = R * jag[k];
+    const bx = cx + Math.cos(ang) * r, by = cy + Math.sin(ang) * r;
+    rectPts.push([ex, ey]);
+    const m = 0.45 + (k % 2) * 0.12;
+    midPts.push([ex + (bx - ex) * m, ey + (by - ey) * m]);
+    ballPts.push([bx, by]);
+  }
+  const rect = px(rectPts), mid = px(midPts), ball = px(ballPts);
+  const s0 = Math.min(0.7, 74 / (R * 2)); // 공 지름 약 74px
+  const crease = document.createElement('i');
+  crease.className = 'crease';
+  Object.assign(crease.style, { left: cx - R + 'px', top: cy - R + 'px', width: R * 2 + 'px', height: R * 2 + 'px' });
+  paper.appendChild(crease);
+  crease.animate([{ opacity: 0 }, { opacity: 0, offset: .35 }, { opacity: 1 }], { duration: 900, fill: 'forwards' });
   const crumple = paper.animate([
     { clipPath: rect, transform: 'scale(1) rotate(0deg)', filter: 'brightness(1)' },
-    { clipPath: mid, transform: 'scale(.86) rotate(-4deg)', filter: 'brightness(.93)', offset: 0.35 },
-    { clipPath: ball, transform: 'scale(.34) rotate(18deg)', filter: 'brightness(.85)' },
+    { clipPath: mid, transform: `scale(${(1 + s0) / 2}) rotate(-5deg)`, filter: 'brightness(.94)', offset: 0.4 },
+    { clipPath: ball, transform: `scale(${s0}) rotate(14deg)`, filter: 'brightness(.88)' },
   ], { duration: 900, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
   crumple.onfinish = () => {
     const fly = paper.animate([
-      { transform: 'translate(0,0) scale(.34) rotate(18deg)' },
-      { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 140}px) scale(.24) rotate(220deg)`, offset: 0.45 },
-      { transform: `translate(${dx}px, ${dy}px) scale(.12) rotate(400deg)`, opacity: 1, offset: 0.92 },
-      { transform: `translate(${dx}px, ${dy + 10}px) scale(.08) rotate(420deg)`, opacity: 0 },
+      { transform: `translate(0,0) scale(${s0}) rotate(14deg)` },
+      { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 140}px) scale(${s0 * 0.75}) rotate(220deg)`, offset: 0.45 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${s0 * 0.45}) rotate(400deg)`, opacity: 1, offset: 0.92 },
+      { transform: `translate(${dx}px, ${dy + 10}px) scale(${s0 * 0.3}) rotate(420deg)`, opacity: 0 },
     ], { duration: 950, easing: 'cubic-bezier(.35,.1,.5,1)', fill: 'forwards' });
     paper.style.clipPath = ball;
     fly.onfinish = () => {

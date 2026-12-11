@@ -62,14 +62,14 @@ export function mountChart(el, opts = {}) {
     for (const b of [2.5, 5.5, 8.5]) s += `<line x1="${x(b)}" x2="${x(b)}" y1="${padT - 6}" y2="${H - padB + 4}" stroke="${th.grid}" stroke-width="1"/>`;
     // 면
     if (P.length >= 2) {
-      const line = P.map((p) => `${x(p.i).toFixed(1)},${y(p.v).toFixed(1)}`).join(' L');
-      const area = `M${x(P[0].i).toFixed(1)},${y0} L${line} L${x(P[P.length - 1].i).toFixed(1)},${y0} Z`;
+      const curve = smooth(P.map((p) => [x(p.i), y(p.v)]));
+      const area = `M${x(P[0].i).toFixed(1)},${y0} L${curve.slice(1)} L${x(P[P.length - 1].i).toFixed(1)},${y0} Z`;
       s += `<path d="${area}" fill="url(#${id}w)" clip-path="url(#${id}a)"/>`;
       s += `<path d="${area}" fill="url(#${id}c)" clip-path="url(#${id}b)"/>`;
     }
     // 0선
     s += `<line x1="${padL - 6}" x2="${W - padR + 6}" y1="${y0}" y2="${y0}" stroke="${th.zero}" stroke-width="1" stroke-dasharray="3 4"/>`;
-    if (P.length >= 2) s += `<polyline points="${P.map((p) => `${x(p.i).toFixed(1)},${y(p.v).toFixed(1)}`).join(' ')}" fill="none" stroke="${th.line}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (P.length >= 2) s += `<path d="${smooth(P.map((p) => [x(p.i), y(p.v)]))}" fill="none" stroke="${th.line}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>`;
     // 점 (감정 그룹 색, 두 감정이면 바깥 고리)
     for (const p of P) {
       const g1 = emoGroup(p.emos[0]), g2 = p.emos[1] ? emoGroup(p.emos[1]) : null;
@@ -151,4 +151,25 @@ export function mountChart(el, opts = {}) {
     ro.observe(el);
   }
   return { draw: () => draw(domain), animateTo };
+}
+
+// 점을 지나는 부드러운 곡선(단조 3차 보간: 점 사이에서 위아래로 튀지 않음)
+function smooth(pts) {
+  const n = pts.length, f = (v) => v.toFixed(1);
+  if (n < 3) return `M${pts.map((p) => `${f(p[0])},${f(p[1])}`).join(' L')}`;
+  const d = [], m = new Array(n);
+  for (let i = 0; i < n - 1; i++) d.push((pts[i + 1][1] - pts[i][1]) / (pts[i + 1][0] - pts[i][0]));
+  m[0] = d[0]; m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+  for (let i = 0; i < n - 1; i++) {
+    if (d[i] === 0) { m[i] = m[i + 1] = 0; continue; }
+    const a = m[i] / d[i], b = m[i + 1] / d[i], h = a * a + b * b;
+    if (h > 9) { const t = 3 / Math.sqrt(h); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; }
+  }
+  let s = `M${f(pts[0][0])},${f(pts[0][1])}`;
+  for (let i = 0; i < n - 1; i++) {
+    const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], dx = (x1 - x0) / 3;
+    s += ` C${f(x0 + dx)},${f(y0 + m[i] * dx)} ${f(x1 - dx)},${f(y1 - m[i + 1] * dx)} ${f(x1)},${f(y1)}`;
+  }
+  return s;
 }

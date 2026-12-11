@@ -29,7 +29,18 @@ const bridge = {
     return `<div class="bridge">
       <div class="bridge-stage" aria-hidden="true">
         <div class="mini-receipt"><i></i><i></i><i></i><i></i><i></i></div>
-        <svg class="wallet" viewBox="0 0 120 80"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 22h96a6 6 0 0 1 6 6v40a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6z"/><path d="M8 22l70-14 6 14"/><path d="M84 42h26v16H84a8 8 0 0 1 0-16z"/><circle cx="88" cy="50" r="2.2"/></g></svg>
+        <svg class="wallet" viewBox="0 0 120 104">
+          <ellipse cx="60" cy="99" rx="50" ry="4" fill="#000" opacity=".12"/>
+          <rect x="15" y="26" width="96" height="66" rx="9" fill="#5b4132"/>
+          <g transform="rotate(-7 52 28)"><rect x="24" y="12" width="56" height="34" rx="3" fill="#f3f2ee"/><rect x="24" y="19" width="56" height="5" fill="#3a93a8" opacity=".75"/><rect x="30" y="31" width="18" height="3" rx="1" fill="#b8afa2"/></g>
+          <rect x="7" y="34" width="98" height="62" rx="9" fill="#7a5843"/>
+          <path d="M16 34h80a9 9 0 0 1 9 9v2H7v-2a9 9 0 0 1 9-9z" fill="#fff" opacity=".08"/>
+          <rect x="12" y="39" width="88" height="52" rx="6" fill="none" stroke="#e9d5c0" stroke-opacity=".55" stroke-width="1" stroke-dasharray="2.5 2.5"/>
+          <rect x="66" y="53" width="46" height="24" rx="12" fill="#5b4132"/>
+          <rect x="69" y="56" width="40" height="18" rx="9" fill="none" stroke="#e9d5c0" stroke-opacity=".45" stroke-width=".9" stroke-dasharray="2 2"/>
+          <circle cx="78" cy="65" r="4.2" fill="#c9a57e"/><circle cx="78" cy="65" r="1.8" fill="#8a6a4c"/>
+          <path d="M7 86v1a9 9 0 0 0 9 9h80a9 9 0 0 0 9-9v-1" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="2"/>
+        </svg>
       </div>
       <div class="board" role="img" aria-label="출발 전광판: 2027, 목적지 미정">
         <div class="board-row"><span class="bl">DEPARTURE</span><span class="flap" data-text="2027"></span></div>
@@ -166,7 +177,7 @@ function goalCard(g, n, canDel) {
     <div class="gf"><span class="gl">성격</span>${chipSelect(p + '.nature', NATURE_CHIPS, { cls: 'small' })}</div>
     ${body}
     <details class="opt"${g.reason || g.memo ? ' open' : ''}><summary>왜 가고 싶나요? · 메모 <span class="muted">(선택)</span></summary>
-      ${field(p + '.reason', { placeholder: '이유 한 줄' })}${field(p + '.memo', { placeholder: '메모' })}</details>
+      ${field(p + '.reason', { placeholder: '이유 한 줄' })}${field(p + '.memo', { placeholder: '메모', multi: true })}</details>
     <p class="preview"><span>이렇게 기록돼요</span><b data-preview="${g.id}">${e(goalLine(g))}</b></p>
     ${v !== true ? '' : ''}
   </article>`;
