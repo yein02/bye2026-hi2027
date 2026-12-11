@@ -4,6 +4,7 @@ import {
   periodText, dueText, whenText, departText, fmtDate, openDateText, escapeHTML as e,
 } from './state.js';
 import { QUARTER_LABEL, SEG_LABEL, EMO_GROUPS } from './data.js';
+import { ICON } from './ui.js';
 
 // ───── 바코드 (주문번호로 정해지는 막대) ─────
 export function barcodeSVG(seed, w = 220, h = 44, color = '#23262b') {
@@ -73,10 +74,10 @@ export function boardingHTML(o = {}) {
   const dcls = dest.length <= 3 ? 'd3' : dest.length <= 5 ? 'd5' : 'd8';
   return `<div class="pass${o.layout ? ' ' + o.layout : ''}">
     <div class="pass-main">
-      <div class="p-top"><span class="p-brand">✈ 2027 탑승권</span><span class="p-cls">BOARDING PASS</span></div>
+      <div class="p-top"><span class="p-brand">${ICON.plane}2027 탑승권</span><span class="p-cls">BOARDING PASS</span></div>
       <div class="p-route">
         <div class="p-from"><span class="pl">FROM</span><b>2026 연말 정산소</b></div>
-        <span class="p-arrow" aria-hidden="true"><i></i></span>
+        <span class="p-arrow" aria-hidden="true"><i></i>${ICON.plane}</span>
         <div class="p-to"><span class="pl">TO</span><b class="${dcls}">${e(dest)}</b></div>
       </div>
       <div class="p-grid"><div><span class="pl">승객</span><b>${e(t(S.nickname))}</b></div><div><span class="pl">출발</span><b>${e(departText())}</b></div></div>
@@ -218,7 +219,7 @@ export async function buildPDF(onProgress) {
     <div class="cv-day"><div class="cv-sun"></div>
       <p class="cv-l">2027의 한 단어</p><p class="cv-w">${e(t(S.plan.dest.word))}</p>
       <div class="cv-meta"><p>${e(nick)}</p><p>작성일 ${written}</p></div></div>
-    <div class="cv-arrow">↓</div>`;
+    <div class="cv-arrow">${ICON.down}</div>`;
   st.appendChild(cover);
 
   // 2. 회고 편: 영수증
