@@ -204,7 +204,7 @@ const rvProud = {
       <section class="blk">${q('올해 가장 뿌듯했던 것은?', '월별 기록에서 최대 세 개 고르거나, 직접 써도 좋아요.')}
         ${pickBtn('review.proud.items')}
         ${itemRows('review.proud.items', S.review.proud.items, '뿌듯했던 것')}
-        ${optional('review.proud.more', '더 적기', '더 하고 싶은 이야기')}</section>${needHint()}`;
+        ${optional('review.proud.more', '덧붙이는 말', '위 칸들에 다 담지 못한 이야기를 자유롭게', 'note')}</section>${needHint()}`;
   },
   ref: reviewRef,
   valid: () => filled(S.review.proud.items).length > 0 || '뿌듯했던 것을 한 칸 적어주세요',
@@ -219,12 +219,12 @@ const rvCharge = {
         ${hi != null ? `<div class="spot"><span class="spot-l">가장 좋았던 달 · ${M(hi)}</span>${eventsOf(hi).map((x) => chip(x, { cls: 'ev', data: { act: 'pickOne', target: 'review.charge.items', text: x } })).join('')}</div>` : ''}
         ${pickBtn('review.charge.items', 'hi')}
         ${itemRows('review.charge.items', S.review.charge.items, '나를 채워준 것')}
-        ${optional('review.charge.more', '더 적기', '더 하고 싶은 이야기')}</section>
+        ${optional('review.charge.more', '덧붙이는 말', '위 칸들에 다 담지 못한 이야기를 자유롭게', 'note')}</section>
       <section class="blk">${q('올해 나를 닳게 한 것은?')}
         ${lo != null ? `<div class="spot"><span class="spot-l">가장 힘들었던 달 · ${M(lo)}</span>${eventsOf(lo).map((x) => chip(x, { cls: 'ev', data: { act: 'pickOne', target: 'review.drain.items', text: x } })).join('')}</div>` : ''}
         ${pickBtn('review.drain.items', 'lo')}
         ${itemRows('review.drain.items', S.review.drain.items, '나를 닳게 한 것')}
-        ${optional('review.drain.more', '더 적기', '더 하고 싶은 이야기')}</section>${needHint()}`;
+        ${optional('review.drain.more', '덧붙이는 말', '위 칸들에 다 담지 못한 이야기를 자유롭게', 'note')}</section>${needHint()}`;
   },
   ref: reviewRef,
   valid() {
@@ -244,7 +244,7 @@ const rvLearn = {
       <section class="blk">${q('올해 새로 알게 된 것은?')}
         ${rows('review.learn.items', L.items, (r, j, p) => `${field(p + '.text', { placeholder: '새로 알게 된 것' })}<div class="sub-in"><span class="sub-l">어디서 배웠나요?</span>${field(p + '.where', { placeholder: '책, 사람, 실수, 여행…', cls: 'in-sub' })}</div>`, { tpl: 'learn' })}
         ${best}
-        ${optional('review.learn.more', '더 적기', '더 하고 싶은 이야기')}</section>${needHint()}`;
+        ${optional('review.learn.more', '덧붙이는 말', '위 칸들에 다 담지 못한 이야기를 자유롭게', 'note')}</section>${needHint()}`;
   },
   ref: reviewRef,
   valid() {
@@ -266,7 +266,7 @@ const rvRegret = {
           <div class="sub-in"><span class="sub-l">그때 어떤 마음이었나요? <i>(선택)</i></span>${field(p + '.feeling', { placeholder: '그때의 마음', cls: 'in-sub' })}</div>
           <span class="pair-l next">다음엔 이렇게</span>${field(p + '.next', { placeholder: '같은 상황이 다시 온다면?' })}
         </div>`, { tpl: 'regret', addLabel: '한 쌍 더 적기', rowCls: 'pair-row' })}
-        ${optional('review.regret.more', '더 적기', '더 하고 싶은 이야기')}</section>${needHint()}`;
+        ${optional('review.regret.more', '덧붙이는 말', '위 칸들에 다 담지 못한 이야기를 자유롭게', 'note')}</section>${needHint()}`;
   },
   ref: reviewRef,
   valid() {
@@ -283,7 +283,7 @@ const rvThanks = {
     return `<header class="sh"><h1>고마운 사람</h1><p class="guide-note">사람이 아니어도 괜찮아요. 올해를 지탱해준 장소, 음악, 습관도 좋아요.</p></header>
       <section class="blk">${q('올해 고마웠던 사람, 혹은 무언가는?')}
         ${rows('review.thanks.items', S.review.thanks.items, (r, j, p) => `${field(p + '.name', { single: true, placeholder: '이름 또는 대상', maxlength: 30 })}<div class="sub-in"><span class="sub-l">이유 한 줄</span>${field(p + '.reason', { placeholder: '왜 고마웠나요?', cls: 'in-sub' })}</div>`, { tpl: 'thanks', max: Infinity, addLabel: '한 명 더 추가' })}
-        ${optional('review.thanks.more', '더 적기', '더 하고 싶은 이야기')}</section>${needHint()}`;
+        ${optional('review.thanks.more', '덧붙이는 말', '위 칸들에 다 담지 못한 이야기를 자유롭게', 'note')}</section>${needHint()}`;
   },
   ref: reviewRef,
   valid: () => filled(S.review.thanks.items, 'name').length > 0 || '고마운 사람(혹은 무언가)을 한 칸 적어주세요',
@@ -367,7 +367,7 @@ const fin = {
       <section class="blk">${q('방금 쓴 문장을 한 단어로 줄인다면?', '이 단어가 영수증에 도장처럼 크게 찍혀요.')}
         <blockquote class="echo" data-echo="finish.sentence">${has(F.sentence) ? e(t(F.sentence)) : '<span class="muted">위에 문장을 먼저 써주세요</span>'}</blockquote>
         ${field('finish.word', { single: true, placeholder: '한 단어', maxlength: 8, big: true })}</section>
-      <section class="blk">${q('올해 애쓴 나에게 해주고 싶은 말을 적어보세요.')}${field('finish.note', { placeholder: '나에게 한마디' })}</section>
+      <section class="blk">${q('올해 애쓴 나에게 해주고 싶은 말을 적어보세요.')}${field('finish.note', { placeholder: '나에게 한마디', multi: true })}</section>
       ${needHint()}`;
   },
   ref() {

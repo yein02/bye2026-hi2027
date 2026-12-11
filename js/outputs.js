@@ -117,9 +117,42 @@ async function fontsReady(el) {
   try { await document.fonts.ready; } catch (e) {}
 }
 
+// 복제된 문서의 스타일시트가 다 붙을 때까지 기다림(느린 망에서 표지·영수증이 맨 글자로 찍히던 문제)
+function sheetLoaded(link) {
+  if (link.sheet) return Promise.resolve();
+  return new Promise((res) => {
+    const done = () => res();
+    link.addEventListener('load', done, { once: true });
+    link.addEventListener('error', done, { once: true });
+    setTimeout(done, 10000);
+  });
+}
+
+async function snapOnce(el, bg, scale) {
+  const w = el.offsetWidth, h = el.offsetHeight;
+  let laidOut = true;
+  const canvas = await window.html2canvas(el, {
+    scale, backgroundColor: bg, useCORS: true, logging: false,
+    onclone: async (doc, clone) => {
+      await Promise.all([...doc.querySelectorAll('link[rel="stylesheet"]')].map(sheetLoaded));
+      try { await doc.fonts.ready; } catch (e) {}
+      const c = clone || doc.getElementById(el.id);
+      if (c) laidOut = Math.abs(c.offsetWidth - w) < 3 && Math.abs(c.offsetHeight - h) < 3;
+    },
+  });
+  return { canvas, laidOut };
+}
+
 async function snap(el, bg, scale) {
   if (!window.html2canvas) throw new Error('html2canvas 없음');
-  return window.html2canvas(el, { scale, backgroundColor: bg, useCORS: true, logging: false });
+  let r;
+  for (let i = 0; i < 3; i++) {
+    r = await snapOnce(el, bg, scale);
+    if (r.laidOut) return r.canvas;
+    r.canvas.width = r.canvas.height = 0;
+    await new Promise((res) => setTimeout(res, 400));
+  }
+  throw new Error('스타일이 적용되지 않은 채로 찍혔어요');
 }
 
 const toBlob = (canvas, type, q) => new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('blob 실패'))), type, q));
@@ -182,7 +215,7 @@ const H = (title, sub) => `<div class="pg-h"><h2>${e(title)}</h2>${sub ? `<p>${e
 const sec = (title) => `<h3 class="pg-sec" data-keep="next">${e(title)}</h3>`;
 const kv = (k, v) => (has(v) ? `<div class="pg-kv"><span>${e(k)}</span><p>${e(t(v))}</p></div>` : '');
 const card = (inner, cls = '') => `<div class="pg-card ${cls}">${inner}</div>`;
-const more = (v) => (has(v) ? `<div class="pg-more"><span>더 적기</span><p>${e(t(v))}</p></div>` : '');
+const more = (v) => (has(v) ? `<div class="pg-more"><span>덧붙이는 말</span><p>${e(t(v))}</p></div>` : '');
 
 function monthBlock(i) {
   const m = S.months[i];
