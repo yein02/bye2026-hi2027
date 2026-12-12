@@ -355,7 +355,7 @@ export async function buildPDF(onProgress) {
   const pages = [...st.querySelectorAll('.pg')];
   pages.forEach((p, i) => { const f = p.querySelector('.pg-foot'); if (f) f.textContent = String(i + 1); });
   // 모든 쪽 왼쪽 아래(쪽 번호보다 아래)에 저작권 표시
-  pages.forEach((p, i) => { const c = document.createElement('p'); c.className = 'pg-cr'; c.innerHTML = '<span>© 김예인. All rights reserved.</span>' + (i === pages.length - 1 ? '<b>Contact</b><span>yigim001@gmail.com</span>' : ''); p.appendChild(c); });
+  pages.forEach((p) => { const c = document.createElement('p'); c.className = 'pg-cr'; c.innerHTML = '<span>© 김예인. All rights reserved.</span>' + '<b>Contact</b><span>yigim001@gmail.com</span>'; p.appendChild(c); });
 
   // 영수증·탑승권이 쪽보다 크면 줄이기
   for (const box of st.querySelectorAll('.pg-receipt, .pg-pass')) {
