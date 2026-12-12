@@ -249,7 +249,7 @@ export async function buildPDF(onProgress) {
   cover.className = 'pg cover';
   cover.innerHTML = `<div class="cv-night"><div class="cv-moon"></div><div class="cv-path"></div>
       <p class="cv-k">2026 연말 정산소</p><p class="cv-l">올해의 한 단어</p><p class="cv-w">${e(t(S.finish.word))}</p></div>
-    <div class="cv-day"><div class="cv-sun"></div>
+    <div class="cv-day"><div class="cv-glow"></div><div class="cv-cloud c1"></div><div class="cv-cloud c2"></div><div class="cv-cloud c3"></div><div class="cv-sun"></div><div class="cv-sea"></div><div class="cv-rglow"></div><div class="cv-rsun"></div><div class="cv-ripple"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="cv-haze"></div>
       <p class="cv-l">2027의 한 단어</p><p class="cv-w">${e(t(S.plan.dest.word))}</p>
       <div class="cv-meta"><p>${e(nick)}</p><p>작성일 ${written}</p></div></div>
     <div class="cv-arrow">${ICON.down}</div>`;
