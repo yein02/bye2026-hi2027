@@ -738,7 +738,8 @@ ol.area-list .area-item b::before { counter-increment: a; content: counter(a) '.
 .li-q { margin-bottom: 26px; }
 .li-q p { font-family: var(--serif); font-weight: 500; font-size: 16px; color: #2a333b; margin-bottom: 6px; }
 .li-q i { display: block; height: 30px; border-bottom: 1px solid #ddd8cd; }
-.pg-cr { position: absolute; left: 62px; bottom: 13px; z-index: 4; font-size: 8.5px; letter-spacing: .02em; color: #a8a59d; white-space: pre; }
+.pg-cr { position: absolute; left: 62px; bottom: 13px; z-index: 4; font-size: 8.5px; letter-spacing: .02em; color: #a8a59d; display: flex; align-items: baseline; }
+.pg-cr b { margin-left: 14px; margin-right: 7px; font-weight: 600; font-size: 9.8px; }
 .pg.cover .pg-cr { left: 70px; color: #6f828b; }
 .li-foot { margin-top: auto; text-align: center; font-family: var(--serif); font-size: 14px; color: #7d858c; }
 .inside { display: flex; flex-direction: column; }
@@ -746,5 +747,7 @@ ol.area-list .area-item b::before { counter-increment: a; content: counter(a) '.
 /* 사이트 맨 아래: 저작권·연락처 */
 #site-foot { position: relative; z-index: 1; display: flex; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap;
   padding: 28px 20px max(28px, env(safe-area-inset-bottom)); font-size: 11.5px; letter-spacing: .02em; color: var(--text-2); opacity: .7; }
-#site-foot .contact { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+#site-foot .contact { color: inherit; text-decoration: none; display: inline-flex; align-items: baseline; }
+#site-foot .contact b { font-weight: 600; font-size: 12.8px; margin-right: 8px; }
+#site-foot .contact span { text-decoration: underline; text-underline-offset: 3px; }
 #site-foot .contact:hover { opacity: 1; color: var(--accent); }
