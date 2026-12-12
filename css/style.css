@@ -755,3 +755,9 @@ ol.area-list .area-item b::before { counter-increment: a; content: counter(a) '.
 #site-foot .contact .copied { position: absolute; right: 0; bottom: 100%; margin-bottom: 2px; white-space: nowrap; font-style: normal; color: var(--accent); opacity: 0; transition: opacity .2s; }
 #site-foot .contact.done .copied { opacity: 1; }
 @media (hover: hover) { #site-foot .contact:hover { opacity: 1; color: var(--accent); } }
+
+/* 영수증·탑승권: 명조(세리프)로 (예인 요청, 2026-12-12) */
+.receipt, .pass { --mono: var(--serif); --sans: var(--serif); font-variant-numeric: tabular-nums lining-nums; }
+.receipt { font-weight: 500; }
+.receipt { word-spacing: normal; }
+.pass .pl, .pass .p-info dt, .pass .p-cls { letter-spacing: .04em; }
