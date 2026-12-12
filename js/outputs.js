@@ -348,7 +348,8 @@ export async function buildPDF(onProgress) {
   inside.className = 'pg letter inside';
   inside.innerHTML = `<div class="li-top"><span>${written} 작성</span><span>2027 · ${e(t(pl.dest.word))}</span></div>
     ${qs.map((x) => `<div class="li-q"><p>${e(x)}</p>${'<i></i>'.repeat(lines)}</div>`).join('')}
-    <p class="li-foot">2027년 12월 31일의 내가 직접 써보세요.</p>`;
+    <p class="li-foot">2027년 12월 31일의 내가 직접 써보세요.</p>
+    <p class="pg-copy">© 2026 연말 정산소. All rights reserved.</p>`;
   st.appendChild(inside);
 
   // 쪽 번호
