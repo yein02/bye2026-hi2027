@@ -348,13 +348,14 @@ export async function buildPDF(onProgress) {
   inside.className = 'pg letter inside';
   inside.innerHTML = `<div class="li-top"><span>${written} 작성</span><span>2027 · ${e(t(pl.dest.word))}</span></div>
     ${qs.map((x) => `<div class="li-q"><p>${e(x)}</p>${'<i></i>'.repeat(lines)}</div>`).join('')}
-    <p class="li-foot">2027년 12월 31일의 내가 직접 써보세요.</p>
-    <p class="pg-copy">© 김예인. All rights reserved.</p>`;
+    <p class="li-foot">2027년 12월 31일의 내가 직접 써보세요.</p>`;
   st.appendChild(inside);
 
   // 쪽 번호
   const pages = [...st.querySelectorAll('.pg')];
   pages.forEach((p, i) => { const f = p.querySelector('.pg-foot'); if (f) f.textContent = String(i + 1); });
+  // 모든 쪽 왼쪽 아래(쪽 번호보다 아래)에 저작권 표시
+  pages.forEach((p) => { const c = document.createElement('p'); c.className = 'pg-cr'; c.textContent = '© 김예인. All rights reserved.'; p.appendChild(c); });
 
   // 영수증·탑승권이 쪽보다 크면 줄이기
   for (const box of st.querySelectorAll('.pg-receipt, .pg-pass')) {
