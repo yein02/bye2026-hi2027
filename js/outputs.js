@@ -339,7 +339,7 @@ export async function buildPDF(onProgress) {
   // 엽서: 봉투 + 안쪽
   const env = document.createElement('div');
   env.className = 'pg letter env-page';
-  env.innerHTML = `<div class="big-env"><svg class="be-flap" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H600L300 196Z" fill="#efe9dc" stroke="#e0d8c8" stroke-width="1"/></svg><div class="be-seal">2027</div>
+  env.innerHTML = `<div class="big-env"><svg class="be-flap" viewBox="0 0 600 210" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="bf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1ece1"/><stop offset="1" stop-color="#e8e0d0"/></linearGradient></defs><path d="M0 0H600L300 206Z" fill="url(#bf)" stroke="#dcd2bf" stroke-width="1"/></svg><div class="be-seal"><span>2027</span></div>
     <p class="be-to">${openDateText()}에 열어보세요</p><p class="be-from">보내는 사람 · 2026의 ${e(nick)}</p></div>`;
   st.appendChild(env);
   const qs = chosenQuestions();
@@ -355,7 +355,7 @@ export async function buildPDF(onProgress) {
   const pages = [...st.querySelectorAll('.pg')];
   pages.forEach((p, i) => { const f = p.querySelector('.pg-foot'); if (f) f.textContent = String(i + 1); });
   // 모든 쪽 왼쪽 아래(쪽 번호보다 아래)에 저작권 표시
-  pages.forEach((p, i) => { const c = document.createElement('p'); c.className = 'pg-cr'; c.innerHTML = '<span>© 김예인. All rights reserved.</span>' + (i === pages.length - 1 ? '<b>Contact</b><span>yigim001@gmail.com</span>' : ''); p.appendChild(c); });
+  pages.forEach((p) => { const c = document.createElement('p'); c.className = 'pg-cr'; c.innerHTML = '<span>© 김예인. All rights reserved.</span>' + '<b>Contact</b><span>yigim001@gmail.com</span>'; p.appendChild(c); });
 
   // 영수증·탑승권이 쪽보다 크면 줄이기
   for (const box of st.querySelectorAll('.pg-receipt, .pg-pass')) {

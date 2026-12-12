@@ -4,5 +4,6 @@
 
 - Noto Serif KR (Google)
 - IBM Plex Sans KR, IBM Plex Mono (IBM)
+- Bodoni Moda Italic (Owen Earl / indestructible type*), 숫자만 잘라 Google Fonts에서 가져옴
 
 라이선스 전문: https://openfontlicense.org

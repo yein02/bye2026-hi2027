@@ -728,9 +728,11 @@ ol.area-list .area-item b::before { counter-increment: a; content: counter(a) '.
 
 .pg.letter { background: #eef1ef; padding: 70px 80px; }
 .env-page { justify-content: center; align-items: center; }
-.big-env { position: relative; width: 600px; height: 380px; background: #fdfdfb; border: 1px solid #e3ddd1; border-radius: 6px; box-shadow: 0 20px 50px rgba(60, 50, 30, .12); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 40px; overflow: hidden; }
-.be-flap { position: absolute; left: 0; top: 0; width: 100%; height: 200px; }
-.be-seal { position: absolute; left: 50%; top: 164px; transform: translateX(-50%); width: 64px; height: 64px; border-radius: 50%; background: #c2392b; color: #f6e5d8; display: grid; place-items: center; font-variant-numeric: tabular-nums; font-size: 12px;  box-shadow: 0 2px 0 #8f3f2c; }
+.big-env { position: relative; width: 600px; height: 420px; background: #fdfdfb; border: 1px solid #e3ddd1; border-radius: 6px; box-shadow: 0 20px 50px rgba(60, 50, 30, .12); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 40px 40px 38px; overflow: hidden; }
+.be-flap { position: absolute; left: 0; top: 0; width: 100%; height: 210px; }
+.be-seal { position: absolute; left: 50%; top: 158px; margin-left: -48px; width: 96px; height: 96px; border-radius: 50%; background: #b3261e; box-shadow: 0 1px 0 #8e1d17, 0 3px 6px rgba(80, 20, 10, .18); display: grid; place-items: center; }
+
+.be-seal span { position: relative; top: 1px; left: -1px; font-family: 'Seal Digits', var(--serif); font-size: 28px; font-weight: 600; line-height: 1; letter-spacing: .01em; color: #f0d6a4; }
 .be-to { font-family: var(--serif); font-size: 26px; font-weight: 300; color: #2a333b; }
 .be-from { font-size: 13px; color: #7d858c; margin-top: 18px; align-self: flex-end; }
 .inside { background: #f8f9f7; }
@@ -739,7 +741,7 @@ ol.area-list .area-item b::before { counter-increment: a; content: counter(a) '.
 .li-q p { font-family: var(--serif); font-weight: 500; font-size: 16px; color: #2a333b; margin-bottom: 6px; }
 .li-q i { display: block; height: 30px; border-bottom: 1px solid #ddd8cd; }
 .pg-cr { position: absolute; left: 62px; bottom: 13px; z-index: 4; font-size: 8.5px; letter-spacing: .02em; color: #a8a59d; display: flex; align-items: baseline; }
-.pg-cr b { margin-left: 14px; margin-right: 7px; font-weight: 600; font-size: 9.8px; }
+.pg-cr b { margin-left: 14px; margin-right: 7px; font-weight: 600; font-size: 8.8px; }
 .pg.cover .pg-cr { left: 70px; color: #6f828b; }
 .li-foot { margin-top: auto; text-align: center; font-family: var(--serif); font-size: 14px; color: #7d858c; }
 .inside { display: flex; flex-direction: column; }
@@ -747,7 +749,9 @@ ol.area-list .area-item b::before { counter-increment: a; content: counter(a) '.
 /* 사이트 맨 아래: 저작권·연락처 */
 #site-foot { position: relative; z-index: 1; display: flex; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap;
   padding: 28px 20px max(28px, env(safe-area-inset-bottom)); font-size: 11.5px; letter-spacing: .02em; color: var(--text-2); opacity: .7; }
-#site-foot .contact { color: inherit; text-decoration: none; display: inline-flex; align-items: baseline; }
-#site-foot .contact b { font-weight: 600; font-size: 12.8px; margin-right: 8px; }
-#site-foot .contact span { text-decoration: underline; text-underline-offset: 3px; }
-#site-foot .contact:hover { opacity: 1; color: var(--accent); }
+#site-foot .contact { position: relative; color: inherit; font: inherit; background: none; border: 0; padding: 6px 0; cursor: copy; display: inline-flex; align-items: baseline; }
+#site-foot .contact b { font-weight: 600; font-size: 11.8px; margin-right: 8px; }
+#site-foot .contact span { text-decoration: underline dotted; text-underline-offset: 3px; }
+#site-foot .contact .copied { position: absolute; right: 0; bottom: 100%; margin-bottom: 2px; white-space: nowrap; font-style: normal; color: var(--accent); opacity: 0; transition: opacity .2s; }
+#site-foot .contact.done .copied { opacity: 1; }
+@media (hover: hover) { #site-foot .contact:hover { opacity: 1; color: var(--accent); } }
