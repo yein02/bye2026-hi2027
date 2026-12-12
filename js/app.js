@@ -945,3 +945,19 @@ mo.observe(app, { childList: true });
 
 // 테스트용 접근
 window.__yeonmal = { get S() { return S; }, go, check: () => steps().map((s) => [s.id, s.valid()]).filter((x) => x[1] !== true), steps: () => steps().map((s) => s.id), replaceState: (d) => { replaceState(d); render(true); }, buildPDF, receiptPNG, boardingPNG };
+
+// 바닥글 메일 주소: 누르면 복사(메일 앱이 없는 기기에서 mailto가 빈 창만 띄우던 문제)
+document.getElementById('site-foot')?.addEventListener('click', async (ev) => {
+  const btn = ev.target.closest('[data-copy]');
+  if (!btn) return;
+  const text = btn.dataset.copy;
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (e2) {} ta.remove();
+  }
+  const msg = btn.querySelector('.copied');
+  msg.textContent = ok ? '복사했어요' : text;
+  btn.classList.add('done');
+  clearTimeout(btn._t); btn._t = setTimeout(() => btn.classList.remove('done'), 1800);
+});

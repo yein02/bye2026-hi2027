@@ -5309,3 +5309,11 @@
   font-weight: 500;
   src: url(./ibm-plex-mono-latin-500-normal.woff2) format('woff2');
 }
+/* Bodoni Moda Italic (opsz 28, 600) — 숫자 0-9만, 봉투 봉인용 */
+@font-face {
+  font-family: 'Seal Digits';
+  font-style: normal;
+  font-display: block;
+  font-weight: 600;
+  src: url(./bodoni-moda-italic-digits.ttf) format('truetype');
+}
