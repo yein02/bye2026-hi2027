@@ -368,6 +368,7 @@ details.opt.note { margin-top: 26px; padding-top: 16px; border-top: 1px dashed v
 
 .receipt { position: relative; width: 340px; max-width: 100%; background: #f3f2ee; color: #27231e; font-family: var(--mono); font-weight: 400; font-size: 12.5px; line-height: 1.6; letter-spacing: 0;
   word-spacing: -.32em; padding: 26px 22px 24px; box-shadow: 0 0 70px rgba(239, 197, 156, .13), 0 22px 40px rgba(0, 0, 0, .35); word-break: keep-all; }
+.receipt .r-quote { word-spacing: normal; }
 .receipt::before, .receipt::after { content: ''; position: absolute; left: 0; right: 0; height: 10px;
   background: linear-gradient(-45deg, transparent 6px, #f3f2ee 0) 0 0 / 12px 10px repeat-x, linear-gradient(45deg, transparent 6px, #f3f2ee 0) 0 0 / 12px 10px repeat-x; }
 .receipt::before { top: -9px; transform: rotate(180deg); }
@@ -527,7 +528,7 @@ ol.area-list .area-item b::before { counter-increment: a; content: counter(a) '.
 .p-to b.d5 { font-size: 30px; } .p-to b.d8 { font-size: 23px; }
 .p-arrow { position: relative; height: 18px; margin-bottom: 8px; }
 .p-arrow i { position: absolute; left: 0; right: 6px; top: 50%; border-top: 1.5px dashed #9cc8d2; }
-.p-arrow .ic { position: absolute; right: -4px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: #2f8aa0; }
+.p-arrow .ic { position: absolute; right: -4px; top: calc(50% - 7.5px); width: 15px; height: 15px; color: #2f8aa0; }
 .p-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 0; border-top: 1px solid #e3ebec; }
 .p-grid b { font-weight: 500; font-size: 15px; }
 .p-segs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 12px 0; border-top: 1px solid #e3ebec; }
