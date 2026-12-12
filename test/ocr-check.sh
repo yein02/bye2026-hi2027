@@ -13,8 +13,10 @@ check() { # 파일, 찾을 낱말...
   convert "$f" -colorspace Gray -normalize -threshold 55% "${f%.png}-bw.png"
   convert "$f" -colorspace Gray -negate -normalize -threshold 45% "${f%.png}-neg.png"
   convert "$f" -colorspace Gray -resize 50% -normalize "${f%.png}-half.png"
+  # 표지의 큰 글자는 작게 줄여야 더 잘 읽힘
+  convert "$f" -colorspace Gray -resize 33% -normalize -threshold 60% "${f%.png}-small.png"
   local txt=""
-  for v in "$f" "${f%.png}-bw.png" "${f%.png}-neg.png" "${f%.png}-half.png"; do
+  for v in "$f" "${f%.png}-bw.png" "${f%.png}-neg.png" "${f%.png}-half.png" "${f%.png}-small.png"; do
     txt+="$(ocr "$v" 6)$(ocr "$v" 11)"
   done
   for w in "$@"; do
