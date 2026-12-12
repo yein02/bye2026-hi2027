@@ -62,7 +62,6 @@ const start = {
           : `<button type="button" class="btn primary" data-act="begin">시작하기</button>`}
       </div>
       <button type="button" class="link small" data-act="openBackup">백업 파일로 이어하기</button>
-      <p class="copy">© 2026 연말 정산소. All rights reserved.</p>
     </div>`;
   },
   valid() { return has(S.nickname) || '닉네임을 적어주세요'; },
