@@ -292,9 +292,10 @@ const ACT = {
     const m = S.months[Number(el.dataset.m)];
     const name = el.dataset.name;
     const at = m.emotions.findIndex((x) => !x.custom && x.name === name);
-    // 누르는 대로 두 개까지. 세 번째를 누르면 먼저 고른 것이 빠져요.
+    // 누르는 대로 두 개까지. 세 번째는 고르지 않고 알려만 줌(취소는 고른 칩을 다시 누르기)
     if (at >= 0) m.emotions.splice(at, 1);
-    else { m.emotions.push({ name }); if (m.emotions.length > 2) m.emotions.shift(); }
+    else if (m.emotions.length >= 2) return toast('감정은 두 개까지 고를 수 있어요');
+    else m.emotions.push({ name });
     save(); rerender();
   },
   emoCustom(el) {
@@ -302,7 +303,8 @@ const ACT = {
     const at = m.emotions.findIndex((x) => x.custom);
     const c = { name: '', group: '', custom: true };
     if (at >= 0) m.emotions.splice(at, 1);
-    else { m.emotions.push(c); if (m.emotions.length > 2) m.emotions.shift(); }
+    else if (m.emotions.length >= 2) return toast('감정은 두 개까지 고를 수 있어요');
+    else m.emotions.push(c);
     save();
     const idx = m.emotions.findIndex((x) => x.custom);
     rerender(idx >= 0 ? `months.${el.dataset.m}.emotions.${idx}.name` : null);
