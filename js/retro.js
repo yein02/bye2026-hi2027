@@ -83,9 +83,6 @@ function monthScreen(i) {
           <p class="hint">그래프 점 색으로 쓸, 가장 가까운 느낌을 골라주세요.</p>
           ${chipSelect(`months.${i}.emotions.${custom}.group`, EMO_GROUPS.map((g) => ({ value: g.id, label: g.label })), { cls: 'group-pick' })}
         </div>` : '';
-      let moreBtn = '';
-      if (emos.length === 1 && !m.moreEmo) moreBtn = `<button type="button" class="add" data-act="moreEmo" data-m="${i}">${ICON.plus}하나 더 고르기</button>`;
-      else if (m.moreEmo) moreBtn = `<button type="button" class="add" data-act="lessEmo" data-m="${i}">하나만 고르기</button>`;
       const sc = m.score;
       return `<header class="sh"><h1>${M(i)}</h1><p class="sub">${sub}</p>
         ${i === 0 ? `<p class="guide-note">앨범과 캘린더를 보면서 적어보세요. 맨 위 칸의 사건이 영수증에 찍혀요.</p>` : ''}</header>
@@ -94,10 +91,9 @@ function monthScreen(i) {
         ${rows(`months.${i}.events`, m.events, (row, j, p) => `${j === 0 ? '<span class="tag">영수증에 찍혀요</span>' : ''}${field(p, { placeholder: j === 0 ? '예: 처음으로 혼자 발표한 날' : '또 있었던 일' })}`, { tpl: 'str' })}
       </section>
       <section class="blk">
-        ${q('이 달의 감정은?')}
+        ${q('이 달의 감정은?', '두 개까지 고를 수 있어요.')}
         <div class="emo">${emoChips}<div class="chips">${chip('직접 입력', { on: custom >= 0, cls: 'ghost-chip', data: { act: 'emoCustom', m: i } })}</div></div>
         ${customEd}
-        <div class="emo-more">${moreBtn}</div>
       </section>
       <section class="blk">
         ${q('이 달을 한마디로 하면, 얼마나 좋았나요? 얼마나 힘들었나요?')}
