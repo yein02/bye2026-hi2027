@@ -39,8 +39,11 @@ async function blobToFile(page, expr, file) {
     await page.waitForSelector('[data-path="months.0.events.0"]');
     await page.fill('[data-path="months.0.events.0"]', '처음으로 혼자 발표한 날');
     await page.click('[data-act="emo"][data-name="설렘"]');
-    await page.click('[data-act="moreEmo"]');
     await page.click('[data-act="emo"][data-name="불안"]');
+    await page.click('[data-act="emo"][data-name="기대"]');
+    // 감정은 누르는 대로 두 개까지, 세 번째를 누르면 먼저 고른 것이 빠짐
+    results[`${label}-emo-two-max`] = await page.$$eval('[data-act="emo"][aria-pressed="true"]', (els) => els.map((x) => x.dataset.name).sort().join(','));
+    if (results[`${label}-emo-two-max`] !== '기대,불안') errors.push(`${label}: 감정 두 개 제한이 이상함 (${results[`${label}-emo-two-max`]})`);
     await page.fill('.score-num', '-12');
     const nextOk = await page.$eval('.foot .next', (b) => !b.disabled);
     results[`${label}-manual-next-enabled`] = nextOk;

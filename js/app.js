@@ -292,11 +292,9 @@ const ACT = {
     const m = S.months[Number(el.dataset.m)];
     const name = el.dataset.name;
     const at = m.emotions.findIndex((x) => !x.custom && x.name === name);
+    // 누르는 대로 두 개까지. 세 번째를 누르면 먼저 고른 것이 빠져요.
     if (at >= 0) m.emotions.splice(at, 1);
-    else if (!m.moreEmo) m.emotions = [{ name }];
-    else if (m.emotions.length < 2) m.emotions.push({ name });
-    else m.emotions[1] = { name };
-    if (!m.emotions.length) m.moreEmo = false;
+    else { m.emotions.push({ name }); if (m.emotions.length > 2) m.emotions.shift(); }
     save(); rerender();
   },
   emoCustom(el) {
@@ -304,15 +302,11 @@ const ACT = {
     const at = m.emotions.findIndex((x) => x.custom);
     const c = { name: '', group: '', custom: true };
     if (at >= 0) m.emotions.splice(at, 1);
-    else if (!m.moreEmo) m.emotions = [c];
-    else if (m.emotions.length < 2) m.emotions.push(c);
-    else m.emotions[1] = c;
+    else { m.emotions.push(c); if (m.emotions.length > 2) m.emotions.shift(); }
     save();
     const idx = m.emotions.findIndex((x) => x.custom);
     rerender(idx >= 0 ? `months.${el.dataset.m}.emotions.${idx}.name` : null);
   },
-  moreEmo(el) { S.months[Number(el.dataset.m)].moreEmo = true; save(); rerender(); },
-  lessEmo(el) { const m = S.months[Number(el.dataset.m)]; m.moreEmo = false; m.emotions = m.emotions.slice(0, 1); save(); rerender(); },
   flipScore(el) {
     const i = Number(el.dataset.m);
     const m = S.months[i];
